@@ -10,7 +10,9 @@ As versões marcam **mudanças no empacotamento e no adaptador MCP**, não nas c
 
 ## [Unreleased]
 
-Nada ainda.
+### Manutenção
+
+- Atualizado `actions/checkout` de v4 para v7 via Dependabot (PR #1), eliminando o aviso de Node.js 20 deprecado na CI.
 
 ## [0.2.0] - 2026-11-30
 
@@ -67,6 +69,6 @@ Nada ainda.
 - DANFSe: PDF de 78.143 bytes gerado e validado.
 - MCP: lista de tools e chamadas validadas por `scripts/mcp-tests.sh` nos dois transportes.
 
-[Unreleased]: https://github.com/valdecircarvalho/calculadora-rtc/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/valdecircarvalho/calculadora-rtc/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/valdecircarvalho/calculadora-rtc/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/valdecircarvalho/calculadora-rtc/releases/tag/v0.1.0
