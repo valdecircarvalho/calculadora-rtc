@@ -29,6 +29,7 @@ As versões marcam **mudanças no empacotamento e no adaptador MCP**, não nas c
 - `mcp/README.md` ganhou tabela de protocolo/versões; `docs/03-abordagem-mcp.md` registra o contrato real de `gerar_danfse` (`arquivo`/`size_bytes`/`pdf_base64`) e a validação com cliente legado.
 - `docs/05-publicacao-e-contribuicao.md` registra as issues abertas nos três repos oficiais — regime [#30](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/issues/30), simples [#14](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/issues/14) e DANFSe [#17](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse/issues/17) — com recados específicos por projeto, sem PRs externos.
 - `README.md`: links diretos para os três repositórios oficiais no aviso de não-afiliação, na tabela de toolchains e na tabela de SHAs fixados.
+- `docs/06-analise-de-publicacao-e-frontend.md`: consolida a análise sobre publicação em servidor (VPS + Compose + proxy + GHCR), a ausência de front-end nos repos oficiais e o custo/benefício de criar um, os contratos das 7 tools, o mapa de dados sensíveis (principalmente XML de NFS-e com CNPJ/CPF) e o hardening mínimo antes de expor o serviço.
 
 ### Manutenção
 

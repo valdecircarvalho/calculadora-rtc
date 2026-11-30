@@ -204,6 +204,7 @@ Os repos oficiais **não aceitam Pull Requests externos** — os `CONTRIBUTING.m
 | [`docs/03-abordagem-mcp.md`](docs/03-abordagem-mcp.md) | Arquitetura do adaptador, catálogo de tools, segurança |
 | [`docs/04-roadmap-e-decisoes.md`](docs/04-roadmap-e-decisoes.md) | Roadmap, riscos e decisões registradas |
 | [`docs/05-publicacao-e-contribuicao.md`](docs/05-publicacao-e-contribuicao.md) | Publicação, não-afiliação e interação com os repos oficiais |
+| [`docs/06-analise-de-publicacao-e-frontend.md`](docs/06-analise-de-publicacao-e-frontend.md) | Análise de produção, viabilidade de front-end, dados sensíveis e hardening |
 
 ## Licença
 
