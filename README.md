@@ -178,6 +178,8 @@ Os SHAs fixados vivem em [`scripts/upstream.env`](scripts/upstream.env) e são u
 
 O workflow [Acompanhar upstream](.github/workflows/upstream-watch.yml) roda toda segunda-feira (e pode ser disparado manualmente) comparando esses SHAs com o HEAD oficial. Se houver novidade, ele abre **uma** issue com label `upstream`, o diff de commits e o checklist de atualização. Rode `bash scripts/check-upstream.sh` para checar agora.
 
+Também apresentamos o projeto nos repos oficiais por Issues (não PRs): [regime #30](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/issues/30), [simples #14](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/issues/14) e [DANFSe #17](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse/issues/17). Cada uma é específica para aquele projeto; o histórico e as regras de interação estão em [`docs/05-publicacao-e-contribuicao.md`](docs/05-publicacao-e-contribuicao.md#53-como-interagir-com-os-repos-oficiais).
+
 O bump é manual e deliberado: mudança de regra tributária só é aceita depois de conferida no changelog oficial e nos golden tests. O passo a passo está em [`CONTRIBUTING.md#upstream`](CONTRIBUTING.md#upstream).
 
 ## Contribuindo

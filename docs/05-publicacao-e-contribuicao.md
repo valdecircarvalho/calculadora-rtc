@@ -59,76 +59,26 @@ dependência do DB.
 ## 5.3 Como interagir com os repos oficiais
 
 Todos os três têm **Issues e Discussions habilitados**. Use Issues para assuntos
-concretos e Discussions para propostas maiores.
+concretos e Discussions para propostas maiores. **Não abrimos PRs externos**: os
+três `CONTRIBUTING.md` são explícitos quanto ao fechamento sem mesclagem.
 
-### `calculadora-rtc-simples-nacional` — não abra issue nova
+### Issues abertas (2026-11-29)
 
-Já existem duas issues que cobrem exatamente o nosso trabalho:
+Escolhemos uma issue por repositório, cada uma com um recado adaptado ao escopo
+daquele projeto — não uma mensagem genérica repetida três vezes.
 
-- [#13 — "Aplicação Dockerizada"](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/issues/13) (aberta, sem comentários): alguém pedindo imagem Docker.
-- [#5 — README aponta para `flyway/` que não existe](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/issues/5) (aberta).
+| Repositório oficial | Issue | Assunto |
+|---|---|---|
+| `calculadora-rtc-regime-regular` | [#30](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/issues/30) | Geração do SQLite para o perfil offline, Dockerfile multi-stage, health `:9101` e uso do endpoint de observabilidade pelo MCP |
+| `calculadora-rtc-simples-nacional` | [#14](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/issues/14) | Dependência do `flyway/` do regime-regular, tool `calcular_simples_nacional` no endpoint não assistido e golden do Anexo III |
+| `calculadora-rtc-gerador-danfse` | [#17](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse/issues/17) | Build multi-arch (`TARGETOS`/`TARGETARCH`), `USER` não-root, `HEALTHCHECK` e PDF entregue por arquivo + SHA-256 |
 
-Modelo de comentário para a #13:
-
-> Boa noite! Também tive essa necessidade (rodar no macOS sem JDK 25) e
-> implementei uma camada de integração independente que dockeriza as três
-> calculadoras e expõe uma tool MCP: `https://github.com/valdecircarvalho/calculadora-rtc`.
->
-> A solução para o `simples-nacional` gera o SQLite uma vez a partir do
-> `flyway/` do `calculadora-rtc-regime-regular` (imagem `rtc-db:local`) e copia
-> o `.db` em modo somente leitura para a imagem da aplicação — isso também
-> resolve a issue #5. Commits fixados: regime `0d4b073`, simples `a926d5a`,
-> danfse `8d79e6b`. Validado com o golden `cAtivSN=07`, base `10000.00`,
-> 2027-03-15 ⇒ `vCBSSN=222.00`, `vIBSSN=3.00`.
->
-> Como o CONTRIBUTING não aceita PRs externos, deixo aqui como referência
-> caso queiram incorporar internamente. Posso detalhar qualquer ponto.
-
-### `calculadora-rtc-regime-regular` — sugestão de Dockerfile/DB
-
-Não encontrei issue de Docker aberta nesse repo (há issues #14/#15 sobre
-versão do banco, que são outro assunto). Sugestão de Issue:
-
-**Título:** `Sugestão: Dockerfile oficial e documentação do banco para o perfil offline`
-
-**Corpo:**
-
-> Ao dockerizar a calculadora para uso local, o ponto que exigiu descoberta foi
-> o banco SQLite: ele não é versionado e precisa ser gerado com
-> `./mvnw flyway:migrate -Dflyway.configFiles=./flyway/flyway-pro.conf` antes do
-> `package`; em runtime a URL usa `mode=ro` e o caminho é relativo à raiz.
->
-> Sugiro publicar um Dockerfile oficial (ou documentar o procedimento no README)
-> para evitar que cada integrador reinvente esse passo.
->
-> Implementação de referência (não oficial): `https://github.com/valdecircarvalho/calculadora-rtc`. Build multi-stage com
-> `eclipse-temurin:25-jdk` → `25-jre`, DB gerado em estágio separado, healthcheck
-> em `9101/health`. Validado em `0d4b073`: 74 migrações até `V0074`,
-> golden `vBC=200.00` / `vCBS=1.80`.
-
-### `calculadora-rtc-gerador-danfse` — bug concreto no Dockerfile
-
-Aqui há uma sugestão pequena e objetiva, com patch: o Dockerfile oficial fixa
-`GOARCH=amd64`, o que impede build nativo em Apple Silicon (bobina emulação).
-
-**Título:** `Dockerfile: permitir build multi-arch (GOARCH fixo em amd64)`
-
-**Corpo:**
-
-> O Dockerfile atual usa `CGO_ENABLED=0 GOOS=linux GOARCH=amd64`, o que impede
-> build nativo em hosts arm64 (ex.: Mac Apple Silicon) sem emulação.
->
-> Sugestão:
->
-> ```dockerfile
-> ARG TARGETOS=linux
-> ARG TARGETARCH=amd64
-> RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
->     go build -trimpath -ldflags="-s -w" -o danfse-service ./cmd/danfse
-> ```
->
-> Também útil: `USER` não-root e `HEALTHCHECK` em `/health/live`. Versão
-> analisada: `8d79e6b`. Exemplo completo em `https://github.com/valdecircarvalho/calculadora-rtc`.
+A issue do Simples Nacional **não duplica** a [#13 (Aplicação Dockerizada)](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/issues/13)
+nem a [#5 (README aponta para `flyway/` inexistente)](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/issues/5):
+ela cita ambas e registra a integração como referência, sem pedir ação duplicada.
+Todas as três deixam claro que o projeto é **independente/não oficial**, usam
+commits fixados (`0d4b073`, `a926d5a`, `8d79e6b`), trazem golden tests e convidam
+feedback; nenhuma pede endosso nem envia patch por PR.
 
 ## 5.4 Se, no futuro, os PRs forem aceitos
 
