@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1.7
+# Requer a imagem rtc-db:local já construída (ver Dockerfile.rtc-db).
+FROM eclipse-temurin:25-jdk AS build
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /workspace
+COPY upstream/calculadora-rtc-regime-regular/ ./
+RUN --mount=type=cache,target=/root/.m2 \
+    ./mvnw -B -ntp --errors clean package -DskipTests
+
+FROM eclipse-temurin:25-jre AS runtime
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+ENV SPRING_PROFILES_ACTIVE=offline \
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70"
+
+COPY --from=build /workspace/target/api-regime-geral.jar /app/app.jar
+COPY --from=rtc-db:local /db/calculadora-pro.db /app/calculadora/db/calculadora-pro.db
+
+EXPOSE 8080 9101
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:9101/health | grep -q UP || exit 1
+
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

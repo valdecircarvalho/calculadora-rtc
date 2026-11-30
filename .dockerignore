@@ -1,0 +1,6 @@
+output/
+docs/
+**/.git
+**/__pycache__
+**/*.pyc
+coverage.*

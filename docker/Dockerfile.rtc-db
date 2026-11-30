@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1.7
+# Imagem apenas de build: contém o SQLite usado pelas duas APIs Java.
+# Construa antes dos serviços:
+#   docker build -f docker/Dockerfile.rtc-db -t rtc-db:local .
+FROM eclipse-temurin:25-jdk AS build
+
+ARG REGIME_REPO=https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git
+ARG REGIME_SHA=0d4b073da96db8d015e50736d1552bbc7623224e
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+RUN --mount=type=cache,target=/root/.m2 \
+    git init -q . \
+ && git remote add origin "${REGIME_REPO}" \
+ && git fetch --quiet --depth 1 origin "${REGIME_SHA}" \
+ && git checkout --quiet --detach FETCH_HEAD \
+ && mkdir -p calculadora/db \
+ && ./mvnw -B -ntp --errors flyway:migrate \
+      -Dflyway.configFiles=./flyway/flyway-pro.conf \
+ && test -s calculadora/db/calculadora-pro.db \
+ && ls -lh calculadora/db/calculadora-pro.db
+
+FROM scratch
+COPY --from=build /workspace/calculadora/db/calculadora-pro.db /db/calculadora-pro.db

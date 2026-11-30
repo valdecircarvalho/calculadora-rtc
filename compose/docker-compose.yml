@@ -1,0 +1,80 @@
+name: calculadora-rtc
+
+# Construa a imagem do banco antes deste compose:
+#   docker build -f docker/Dockerfile.rtc-db -t rtc-db:local .
+
+services:
+  rtc-regime:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.regime-regular
+    image: rtc-regime:local
+    container_name: rtc-regime
+    restart: unless-stopped
+    ports:
+      - "18080:8080"
+      - "19101:9101"
+    environment:
+      # Falha de rede é tolerada; aponte para endpoint interno se quiser evitar o retry.
+      VERSAO_OFFLINE_URL: ${VERSAO_OFFLINE_URL:-https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/dados-abertos/versao}
+    mem_limit: 1200m
+
+  rtc-simples:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.simples-nacional
+    image: rtc-simples:local
+    container_name: rtc-simples
+    restart: unless-stopped
+    ports:
+      - "18082:8082"
+      - "19103:9103"
+    environment:
+      VERSAO_URL: ${VERSAO_URL:-https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/dados-abertos/versao}
+    mem_limit: 1200m
+
+  rtc-danfse:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.danfse
+    image: rtc-danfse:local
+    container_name: rtc-danfse
+    restart: unless-stopped
+    ports:
+      - "18090:8080"
+    environment:
+      XML_MAX_SIZE_BYTES: 5242880
+      LOG_LEVEL: info
+
+  rtc-mcp:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    image: rtc-mcp:local
+    container_name: rtc-mcp
+    restart: unless-stopped
+    ports:
+      - "18000:8000"
+    environment:
+      MCP_TRANSPORT: ${MCP_TRANSPORT:-streamable-http}
+      RTC_REGIME_URL: http://rtc-regime:8080
+      RTC_REGIME_METRICS_URL: http://rtc-regime:9101
+      RTC_SIMPLES_URL: http://rtc-simples:8082
+      RTC_DANFSE_URL: http://rtc-danfse:8080
+      RTC_OUTPUT_DIR: /output
+    volumes:
+      - ../output:/output
+    depends_on:
+      rtc-regime:
+        condition: service_healthy
+      rtc-simples:
+        condition: service_healthy
+      rtc-danfse:
+        condition: service_healthy
+    healthcheck:
+      # TCP check: funciona mesmo em versões do SDK sem custom_route /health.
+      test: ["CMD-SHELL", "python -c \"import socket; socket.create_connection(('127.0.0.1', 8000), 3).close()\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3

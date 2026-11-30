@@ -1,0 +1,13 @@
+# Código dos repos oficiais é baixado por scripts/fetch-upstream.sh
+upstream/
+
+# Artefatos gerados
+output/
+__pycache__/
+*.pyc
+coverage.out
+coverage.html
+
+# Locais
+.env
+.DS_Store
