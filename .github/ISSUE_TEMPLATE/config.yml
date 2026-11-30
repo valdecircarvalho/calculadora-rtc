@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Dúvidas e ideias (Discussions)
+    url: https://github.com/valdecircarvalho/calculadora-rtc/discussions
+    about: Perguntas, ideias e conversas gerais sobre o projeto.
+  - name: Bugs nas calculadoras oficiais
+    url: https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/issues
+    about: Erros nas regras tributárias oficiais devem ser reportados nos repos da Receita Federal.
+  - name: Segurança
+    url: https://github.com/valdecircarvalho/calculadora-rtc/security/advisories/new
+    about: Reporte vulnerabilidades privatamente, não em issue pública.
