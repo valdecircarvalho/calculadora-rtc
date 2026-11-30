@@ -21,10 +21,11 @@ Alternativas consideradas:
 
 ## 3.2 Stack sugerida
 
-Python 3.14 + [`mcp` SDK](https://github.com/modelcontextprotocol/python-sdk) (FastMCP) + `httpx` + `pydantic`.
+Python 3.14 + [`mcp` SDK v2](https://py.sdk.modelcontextprotocol.io/) (`MCPServer`, `mcp==2.3.0`) + `httpx` + `pydantic`.
 
-- FastMCP gera os JSON Schemas das tools a partir dos modelos Pydantic e suporta **stdio** e **streamable HTTP** no mesmo código.
-- `httpx` assíncrono com timeout configurável (cálculo e PDF podem ser lentos).
+- `MCPServer` (novo nome de `FastMCP`) gera os JSON Schemas das tools a partir dos modelos Pydantic e suporta **stdio** e **streamable HTTP** no mesmo código.
+- O SDK v2 implementa a revisão [2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro): `server/discover`, `_meta` por request, `resultType`, `ttlMs`/`cacheScope`, `Mcp-Method`/`Mcp-Name` e nenhuma sessão no caminho moderno. Clientes `2025-11-25` continuam atendidos pelo mesmo app.
+- `httpx` assíncrono com timeout configurável (cálculo e PDF podem ser lentos). O SDK v2 usa `httpx2` internamente; o `httpx` segue explícito porque é usado pelo adaptador para chamar as APIs RTC.
 - TypeScript/@modelcontextprotocol/sdk é uma alternativa válida se o ecossistema do time for Node (Node 24 disponível); a lógica seria a mesma.
 
 ## 3.3 Catálogo de tools
@@ -100,15 +101,15 @@ Retorno padrão:
 
 ```json
 {
-  "caminho": "/output/danfse.pdf",
-  "bytes": 78149,
+  "arquivo": "/output/danfse.pdf",
+  "size_bytes": 78143,
   "sha256": "...",
   "content_type": "application/pdf",
-  "observacao": "PDF salvo no volume compartilhado; use incluir_base64=true para receber o binário."
+  "observacao": "PDF salvo no volume compartilhado; use incluir_base64=true para o binário."
 }
 ```
 
-Com `incluir_base64=true`, o retorno também traz `base64`. No Windows, o mesmo PDF está em `.\output\danfse.pdf` (o `caminho` retornado é o caminho dentro do container).
+Com `incluir_base64=true`, o retorno também traz `pdf_base64`. No Windows, o mesmo PDF está em `.\output\danfse.pdf` (o `arquivo` retornado é o caminho dentro do container).
 
 ## 3.4 Regras de tradução que o adaptador deve respeitar
 
@@ -129,7 +130,7 @@ Com `incluir_base64=true`, o retorno também traz `base64`. No Windows, o mesmo 
 | ChatGPT / Gemini (web) | **streamable HTTP** (remoto) | URL HTTPS pública + autenticação |
 | Cursor / Windsurf / VS Code | stdio ou HTTP | mesmo servidor, variável `MCP_TRANSPORT` |
 
-O servidor lê `MCP_TRANSPORT` (`stdio` | `streamable-http`). Em modo HTTP, registra `GET /health` quando a versão do SDK expõe `custom_route`; o healthcheck do Compose usa conexão TCP para não depender dessa opcionalidade.
+O servidor lê `MCP_TRANSPORT` (`stdio` | `streamable-http`). No SDK v2, `host`/`port` vão em `mcp.run(...)` e `custom_route` registra `GET /health` no modo HTTP; o healthcheck do Compose consulta essa URL. As tools não fazem callbacks para o cliente, então `stateless_http=True` é seguro e evita sessões também para clientes antigos.
 
 > **Importante:** MCP remoto exige HTTPS e autenticação. Não publicar `:18000` diretamente na internet; colocar atrás de reverse proxy com token/OAuth e allowlist. A versão stdio roda apenas no Docker Desktop e não abre portas.
 
@@ -186,13 +187,14 @@ Automatizar com `pytest` + `httpx.MockTransport` (sem depender dos containers) e
 
 [`mcp/server.py`](../mcp/server.py) contém as tools, os modelos Pydantic, o cliente HTTP, o helper de PDF e os resources.
 
-### Validação executada (MCP SDK 1.30.0)
+### Validação executada (MCP SDK v2 / spec 2026-07-28)
 
-- `streamable-http`: cliente MCP real listou as **7 tools** e chamou `calcular_rtc_regime_geral_com_observabilidade`, recebendo `vBC="200.00"` / `vCBS="1.80"` e os metadados `X-CALC-APP-VERSION: 1.7.3` / `X-CALC-DB-VERSION: V0074`.
-- `gerar_danfse`: gravou `/output/danfse.pdf` (78.143 bytes, SHA-256 `f0bbc38f...`), sem base64 no retorno.
-- `status_rtc`: saúde dos três backends + versão do DB (`V0074`) confirmadas.
-- `stdio`: cliente MCP spawned o processo e listou as 7 tools com sucesso.
+- `streamable-http`: `Client(url)` negociou `protocol_version=2026-07-28` via `server/discover`; a descoberta trouxe `supported_versions`, `ttlMs`, `cacheScope`, `resultType="complete"` e `io.modelcontextprotocol/serverInfo` com nome `rtc`.
+- Foram listadas as **7 tools** e os **4 resources**; `calcular_rtc_regime_geral_com_observabilidade` devolveu `vBC="200.00"` / `vCBS="1.80"`, metadados `X-CALC-APP-VERSION: 1.7.3` / `X-CALC-DB-VERSION: V0074` e `_meta` do servidor na resposta.
+- `gerar_danfse`: gravou `/output/danfse.pdf` (78.143 bytes, SHA-256 de 64 caracteres), sem base64 no retorno.
+- Cliente legado `Client(url, mode="legacy")` negociou `2025-11-25`, listou as tools e chamou `status_rtc` com sucesso no mesmo endpoint.
+- `stdio`: o cliente spawnou o processo, também negociou `2026-07-28` e listou tools/resources.
 
-**Correção necessária descoberta na validação:** no SDK 1.30, `host` e `port` são parâmetros do **construtor** `FastMCP(...)`, não do `mcp.run(...)`. O esqueleto já está corrigido. `custom_route` existe nessa versão, então `GET /health` responde; o healthcheck do Compose usa TCP de qualquer forma.
+**Diferença v1 → v2 aplicada:** `FastMCP` virou `MCPServer`; `host`/`port` saíram do construtor e agora vão em `mcp.run(transport="streamable-http", host=..., port=..., stateless_http=True)`; `custom_route("/health")` continua válido. As tools, os modelos Pydantic e o cliente `httpx` das APIs RTC não mudaram.
 
 Ainda pendente para produção: fixtures automatizados de golden test e hardening de autenticação/rate limit no modo HTTP.

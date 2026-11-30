@@ -4,9 +4,9 @@
 
 | Fase | Escopo | Entrega | Esforço estimado |
 |---|---|---|---|
-| **0 — Decisões** | Confirmar linguagem do MCP, transporte, entrega do PDF, política de pin | **Concluído**: Python FastMCP, stdio + HTTP, PDF em arquivo | ✅ |
+| **0 — Decisões** | Confirmar linguagem do MCP, transporte, entrega do PDF, política de pin | **Concluído**: Python `MCPServer` (SDK v2, spec 2026-07-28), stdio + HTTP, PDF em arquivo | ✅ |
 | **1 — Docker** | `fetch-upstream.sh`, `rtc-db`, 3 Dockerfiles, Compose, smoke tests | **Concluído e validado**: 4 imagens, 4 serviços healthy, golden tests OK | ✅ |
-| **2 — MCP local** | Servidor FastMCP com 7 tools, resources, golden tests, config Claude Desktop | Servidor pronto e testado nos 2 transportes; faltam fixtures automatizados e config final do Claude Desktop | em curso |
+| **2 — MCP local** | Servidor `MCPServer` com 7 tools, resources, golden tests, config Claude Desktop | Servidor pronto e testado nos 2 transportes (2026-07-28 e legado 2025-11-25); faltam fixtures automatizados e config final do Claude Desktop | em curso |
 | **3 — MCP remoto** | Reverse proxy, autenticação, rate limit | ChatGPT/Gemini conectando via HTTPS | 3–5 dias |
 | **4 — Manutenção** | Atualização de commits com script de bump, CI de golden tests, monitoramento | Rotina de upstream sync | contínuo |
 
@@ -17,7 +17,7 @@
 | # | Decisão | Recomendação | Impacto se diferente |
 |---|---|---|---|
 | D1 | Implementar agora ou manter só o estudo? | **Confirmado: implementar e validar Fase 1** | Concluído |
-| D2 | Linguagem do MCP | **Confirmado: Python (FastMCP)** | Concluído |
+| D2 | Linguagem do MCP | **Confirmado: Python (`MCPServer` do SDK v2, spec 2026-07-28)** | Concluído |
 | D3 | Transporte inicial | **Confirmado: stdio + HTTP desde já** | Porta 18000 publicada; requer proxy/auth antes de internet |
 | D4 | Entrega do PDF | **Confirmado: arquivo em `/output` + hash**, base64 sob demanda | Concluído |
 | D5 | Pin dos repos | Fixar SHAs atuais (`0d4b073`, `a926d5a`, `8d79e6b`) | Sem pin, um merge upstream pode mudar o DB e quebrar golden tests |
@@ -58,6 +58,6 @@
 ## 4.5 Decisões respondidas
 
 1. **Implementar e validar a Fase 1** — feito: builds, compose, health e golden tests.
-2. **Python com FastMCP** — `mcp/server.py` implementado e testado com SDK 1.30.0.
+2. **Python com `MCPServer`** — `mcp/server.py` migrado para o SDK v2 (`mcp==2.3.0`), implementando a spec `2026-07-28` e mantendo compatibilidade com clientes `2025-11-25`.
 3. **stdio e HTTP desde já** — ambos os transportes validados; o modo HTTP ainda precisa de proxy/autenticação antes de exposição pública.
 4. **PDF em arquivo + hash** — implementado; `incluir_base64=true` é opt-in.

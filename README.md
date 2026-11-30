@@ -55,6 +55,7 @@ Decisões que importam:
 
 - **Um único banco.** `rtc-db:local` roda as 74 migrações Flyway uma vez e o `.db` é copiado em modo `ro` para as duas APIs Java. Sem isso, cada app geraria sua própria base e os resultados divergiriam. O `calculadora-rtc-simples-nacional` não contém o SQL das migrações — ele depende do repo do regime geral.
 - **MCP fino.** Valores monetários continuam sendo strings (`"222.00"`), os headers `X-CALC-APP-VERSION` / `X-CALC-DB-VERSION` e o aviso de dados simulados são repassados ao agente, e erros estruturados (`code`/`pointer`) não são achatados. Ver [`docs/03-abordagem-mcp.md`](docs/03-abordagem-mcp.md).
+- **MCP na revisão atual.** O adaptador usa o SDK Python v2 e a spec [2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro): `server/discover`, identidade no `_meta`, respostas sem sessão no caminho moderno e compatibilidade com clientes `2025-11-25`.
 - **PDF não vai no contexto por padrão.** `gerar_danfse` salva o arquivo em `output/`, devolve caminho + tamanho + SHA-256 e só inclui base64 quando `incluir_base64=true`.
 - **Observabilidade primeiro.** A tool principal usa o endpoint de observabilidade ( HTTP 200 com erro por item) em vez do endpoint estrito, para um lote com um item inválido não derrubar os demais.
 
@@ -128,6 +129,8 @@ Para parar e limpar volumes: `docker compose -f compose/docker-compose.yml down 
 
 ## Usando o MCP
 
+O servidor implementa a revisão [2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) do protocolo com o SDK Python v2 (`MCPServer`). Isso significa `server/discover` no lugar do `initialize`, identidade do servidor no `_meta`, listas cacheáveis com `ttlMs`/`cacheScope` e as tools usam cabeçalhos `Mcp-Method`/`Mcp-Name` no HTTP. Clientes mais antigos (`2025-11-25`) continuam conectando no mesmo endpoint.
+
 Há dois transportes, com as **mesmas tools**:
 
 | Transporte | Para quem | Como usar |
@@ -158,7 +161,7 @@ Tudo abaixo foi executado com sucesso em Docker Linux amd64 e é repetido pela C
 - Golden regime geral: `vBC=200.00`, `vCBS=1.80`.
 - Golden Simples Nacional: `vCBSSN=222.00`, `vIBSSN=3.00`, `totalItem=225.00`.
 - DANFSe: PDF de 78.143 bytes, 1 página.
-- MCP: 7 tools listadas e chamadas reais via **stdio e streamable-http**, com headers `X-CALC-APP-VERSION: 1.7.3` e `X-CALC-DB-VERSION: V0074`.
+- MCP: 7 tools e 4 resources listados e chamadas reais via **stdio e streamable-http**, com `protocol_version=2026-07-28`, `server/discover`, `_meta` do servidor, cliente legado `2025-11-25` OK e headers `X-CALC-APP-VERSION: 1.7.3` / `X-CALC-DB-VERSION: V0074`.
 
 > [!NOTE]
 > O host de desenvolvimento é amd64. Não foi possível executar os testes em Apple Silicon ou Windows aqui, mas as imagens base publicam manifests arm64 e o Dockerfile do DANFSe usa `ARG TARGETOS/TARGETARCH`. Se você testou em algum desses ambientes, abra uma issue com `docker version` e o resultado — isso ajuda muito.

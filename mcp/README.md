@@ -1,6 +1,8 @@
 # Servidor MCP `rtc`
 
-Adaptador fino (FastMCP) para as calculadoras oficiais da Receita Federal do Brasil. Ele **não implementa regras tributárias**: traduz chamadas MCP em chamadas HTTP para os containers `rtc-regime`, `rtc-simples` e `rtc-danfse`.
+Adaptador fino (`MCPServer` do SDK Python v2) para as calculadoras oficiais da Receita Federal do Brasil. Ele **não implementa regras tributárias**: traduz chamadas MCP em chamadas HTTP para os containers `rtc-regime`, `rtc-simples` e `rtc-danfse`.
+
+Implementa a revisão [2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) do protocolo: `server/discover` no lugar de `initialize`, `_meta` com identidade do servidor, listas cacheáveis e respostas sem sessão no caminho moderno. O mesmo endpoint também atende clientes `2025-11-25`.
 
 > [!NOTE]
 > Tudo roda em Docker. Você não precisa de Java, Go, Python, Maven ou Node.js instalados no seu computador — em macOS, Linux ou Windows.
@@ -23,6 +25,18 @@ curl -fsS http://localhost:18000/health   # {"status":"ok", ...}
 
 Os dois modos expõem **exatamente as mesmas tools e recursos**. A diferença é apenas o canal de transporte.
 
+### Protocolo e versões
+
+| Item | Comportamento |
+|---|---|
+| Revisão negociada | `2026-07-28` via `server/discover` (sem `initialize` no caminho moderno) |
+| Identidade | Cada resultado traz `io.modelcontextprotocol/serverInfo` no `_meta`; `tools/list`, `resources/list` e `server/discover` trazem `ttlMs`/`cacheScope` |
+| Headers HTTP | Requests Streamable HTTP usam `Mcp-Method` e `Mcp-Name`; o SDK v2 cuida disso |
+| Clientes antigos | `2025-11-25` continua funcionando: o mesmo app faz handshake/sessão quando o cliente pede |
+| Estado | `stateless_http=True`: as tools não chamam o cliente, então não há sessão nem canal de retorno a manter |
+
+`bash scripts/mcp-tests.sh` valida explicitamente `client.protocol_version`, a resposta de `server/discover`, os 7 tools, os 4 resources, uma chamada moderna, uma chamada legada e o stdio.
+
 > [!IMPORTANT]
 > O endpoint HTTP não tem autenticação. Use somente em `localhost` ou atrás de um reverse proxy HTTPS com autenticação e rate limit. Nunca exponha a porta `18000` diretamente na internet.
 
@@ -31,7 +45,7 @@ Os dois modos expõem **exatamente as mesmas tools e recursos**. A diferença é
 | Variável | Default | Uso |
 |---|---|---|
 | `MCP_TRANSPORT` | `stdio` | `stdio` ou `streamable-http` |
-| `HOST` / `PORT` | `0.0.0.0` / `8000` | bind do modo HTTP (parâmetros do construtor no SDK ≥ 1.30) |
+| `HOST` / `PORT` | `0.0.0.0` / `8000` | bind do modo HTTP (passados em `mcp.run(...)`, não no construtor, no SDK v2) |
 | `RTC_REGIME_URL` | `http://rtc-regime:8080` | API do regime geral |
 | `RTC_REGIME_METRICS_URL` | `http://rtc-regime:9101` | health do regime geral |
 | `RTC_SIMPLES_URL` | `http://rtc-simples:8082` | API do Simples Nacional |
@@ -42,13 +56,13 @@ Os dois modos expõem **exatamente as mesmas tools e recursos**. A diferença é
 
 | Tool | O que faz | Argumentos principais | Retorno |
 |---|---|---|---|
-| `calcular_rtc_regime_geral_com_observabilidade` | Calcula CBS/IBS com rastro de execução das regras (recomendado para auditoria) | `cnpj`, `data_inicio_atividade`, `nfse` com `itensServico` (ver `docs/03-abordagem-mcp.md`) | JSON com `resultado` (valores monetários como string), `sha256_entrada`, `headers` com versões da app e do DB e `eventos` |
-| `calcular_rtc_regime_geral` | Cálculo direto no endpoint de produção (`/api/v1/reforma-tributaria/calcular`) | Mesmos campos da tool acima | JSON oficial com `vBC`, `vCBS`, `vIBS` etc. |
-| `calcular_simples_nacional` | Calcula CBS/IBS para uma atividade do Simples Nacional | `cnpj`, `codigo_atividade` (7 dígitos), `data_inicio_atividade`, `receita_bruta_anual`, `stc` (`0`/`1`/`2`) | JSON oficial com `vCBSSN`, `vIBSSN`, `totalItem`, `aliquota` |
-| `listar_atividades_simples_nacional` | Lista atividades e alíquotas vigentes do Anexo III | `termo` (opcional, filtra por descrição ou código) | Array de atividades com código, descrição e alíquotas |
-| `gerar_danfse` | Gera um DANFSe a partir de XML de NFS-e já assinado | `xml` (até 5 MiB), `nome_arquivo` (opcional) | `caminho` (no container), `bytes`, `sha256`, `base64` (somente se `incluir_base64=true`) |
-| `consultar_erro_rtc` | Explica mensagens de erro/alerta do RTC em linguagem simples | `codigo` | Código, severidade, mensagem e causa provável |
-| `status_rtc` | Checa saúde das três APIs acima e do output do PDF | — | JSON com `healthy`, `apis` e detalhes |
+| `calcular_rtc_regime_geral_com_observabilidade` | Calcula CBS/IBS com rastro de execução das regras (recomendado para auditoria) | `operacao` com `id`, `versao`, `dhFatoGerador`, `municipio` e `itens[]` (ver `docs/03-abordagem-mcp.md`) | JSON com `resultado` (valores monetários como string), `metadados` (versões da app/DB) e `aviso` quando os dados são simulados |
+| `calcular_rtc_regime_geral` | Cálculo estrito (validação total; qualquer erro aborta o lote) | Mesmo `operacao` da tool acima | JSON oficial com `vBC`, `vCBS`, `vIBS` etc. |
+| `calcular_simples_nacional` | Calcula CBS/IBS/ISSQN do Simples Nacional **não assistido** | `operacao` com `data`, `tpDoc`, regime, `aliquotasEfetivas` e `itens[]` | JSON com `resolucaoAliquotas`, `estadoItem`, totais e valores como string |
+| `listar_atividades_simples_nacional` | Descobre códigos `cAtivSN` vigentes em uma data | `data` (`YYYY-MM-DD`) | Array de atividades com código e descrição |
+| `gerar_danfse` | Gera um DANFSe (PDF A4) a partir de XML de NFS-e | `xml` (até 5 MiB), `stc` (`0`/`1`/`2`), `canhoto`, `nome_arquivo`, `incluir_base64` | `arquivo` (no container), `size_bytes`, `sha256`; `pdf_base64` só com `incluir_base64=true` |
+| `consultar_erro_rtc` | Traduz `REG-NNN`/`VSN-NNN` para título e detalhe | `codigo`, `origem` (`regime_geral` ou `simples_nacional`) | Código, título, detalhe e erros estruturados |
+| `status_rtc` | Checa saúde e versão das três APIs | — | JSON por serviço com status HTTP e corpo/versão |
 
 Exemplos completos de payload, esquemas de `nfse` e o contrato de retorno de cada tool estão em [`docs/03-abordagem-mcp.md`](../docs/03-abordagem-mcp.md).
 
@@ -119,14 +133,18 @@ O Compose já publica `http://localhost:18000/mcp` com `MCP_TRANSPORT=streamable
 Exemplo de cliente (dentro da rede do Compose, ou trocando o host para `localhost:18000` se estiver na máquina host):
 
 ```python
-from mcp.client.streamable_http import streamablehttp_client
-from mcp.client.session import ClientSession
+import anyio
+from mcp import Client
 
-async with streamablehttp_client("http://rtc-mcp:8000/mcp") as (r, w, _):
-    async with ClientSession(r, w) as session:
-        await session.initialize()
-        print([t.name for t in (await session.list_tools()).tools])
+async def main():
+    async with Client("http://rtc-mcp:8000/mcp") as client:
+        print(client.protocol_version)  # 2026-07-28
+        print([t.name for t in (await client.list_tools()).tools])
+
+anyio.run(main)
 ```
+
+Para forçar a negociação antiga (teste de compatibilidade), use `Client(url, mode="legacy")`.
 
 ## Segurança
 

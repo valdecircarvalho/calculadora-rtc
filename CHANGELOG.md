@@ -10,6 +10,20 @@ As versões marcam **mudanças no empacotamento e no adaptador MCP**, não nas c
 
 ## [Unreleased]
 
+### Alterado
+
+- Servidor MCP migrado do SDK v1 (`FastMCP`, `mcp>=1.20,<2`) para o SDK v2 (`mcp==2.3.0`, `MCPServer`), acompanhando a revisão oficial [`2026-07-28`](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro).
+- `host`/`port` agora são passados em `mcp.run(transport="streamable-http", ...)`; `custom_route("/health")` segue registrando `GET /health`.
+- `stateless_http=True` no modo HTTP: sem sessões também para clientes antigos; as tools não fazem callbacks para o cliente.
+- `pydantic` passou a exigir `>=2.12`; `httpx` segue explícito (`>=0.28,<1`) porque o adaptador o usa para chamar as APIs RTC — o SDK v2 usa `httpx2` internamente.
+- `scripts/mcp-tests.sh` usa `Client` do SDK v2 e valida `protocol_version=2026-07-28`, `server/discover`, `ttlMs`/`cacheScope`, `resultType`, `_meta` do servidor, 7 tools, 4 resources, chamada moderna, cliente legado `2025-11-25` e stdio.
+- Healthcheck do Compose passou a consultar `GET /health` (custom_route do SDK v2) em vez de apenas abrir a porta via TCP.
+
+### Documentado
+
+- `README.md`, `mcp/README.md`, `docs/03-abordagem-mcp.md` e `docs/04-roadmap-e-decisoes.md` atualizados para SDK v2/spec `2026-07-28`; exemplos de cliente Python trocados de `ClientSession`/`streamablehttp_client` para `Client`; catálogo de tools corrigido para os argumentos reais.
+- `mcp/README.md` ganhou tabela de protocolo/versões; `docs/03-abordagem-mcp.md` registra o contrato real de `gerar_danfse` (`arquivo`/`size_bytes`/`pdf_base64`) e a validação com cliente legado.
+
 ### Manutenção
 
 - Atualizado `actions/checkout` de v4 para v7 via Dependabot (PR #1), eliminando o aviso de Node.js 20 deprecado na CI.

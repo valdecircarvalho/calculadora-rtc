@@ -1,4 +1,9 @@
-"""Servidor MCP (esqueleto) para as calculadoras RTC da Receita Federal.
+"""Servidor MCP para as calculadoras RTC da Receita Federal.
+
+Protocolo: MCP 2026-07-28 (SDK Python v2). O servidor responde a
+`server/discover`, não usa `initialize`/sessões no caminho moderno e marca
+cada resultado com `io.modelcontextprotocol/serverInfo` no `_meta`. Clientes
+2025-11-25 continuam suportados pelo mesmo endpoint Streamable HTTP.
 
 Transportes:
     MCP_TRANSPORT=stdio             -> Claude Desktop / Claude Code
@@ -7,8 +12,8 @@ Transportes:
 Nada de Java/Go é necessário no host: este processo apenas faz proxy HTTP
 para os containers rtc-regime, rtc-simples e rtc-danfse.
 
-AVISO: esqueleto de proposta. Não loga argumentos/resultados de tools (dados
-fiscais). Validar com os golden tests antes de uso em produção.
+AVISO: não loga argumentos/resultados de tools (dados fiscais). Validar com
+os golden tests antes de uso em produção.
 """
 
 from __future__ import annotations
@@ -23,13 +28,20 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
-mcp = FastMCP(
+# No SDK v2 os parâmetros de transporte (host/port) mudam para `run()`;
+# o construtor descreve apenas a identidade e o comportamento do servidor.
+mcp = MCPServer(
     "rtc",
-    host=os.getenv("HOST", "0.0.0.0"),
-    port=int(os.getenv("PORT", "8000")),
+    instructions=(
+        "Use as tools RTC para calcular CBS/IBS com as calculadoras oficiais. "
+        "Preserve valores monetários como strings, repasse avisos de dados "
+        "simulados e consulte os recursos rtc:// antes de preencher os payloads."
+    ),
 )
 
 REGIME_URL = os.getenv("RTC_REGIME_URL", "http://rtc-regime:8080").rstrip("/")
@@ -475,19 +487,18 @@ def preparar_operacao_rtc(tipo: str = "regime_geral") -> str:
 if __name__ == "__main__":
     transport = os.getenv("MCP_TRANSPORT", "stdio").strip().lower()
 
-    if transport in ("streamable-http", "http", "sse"):
-        try:
-            from starlette.responses import JSONResponse
+    if transport in ("streamable-http", "http"):
+        @mcp.custom_route("/health", methods=["GET"])
+        async def health(request: Request) -> JSONResponse:
+            return JSONResponse({"status": "ok"})
 
-            @mcp.custom_route("/health", methods=["GET"])
-            async def health(request: Any) -> Any:
-                return JSONResponse({"status": "ok"})
-        except (ImportError, AttributeError):
-            # Versões antigas do SDK não expõem custom_route; o healthcheck do
-            # Compose usa conexão TCP, que continua funcionando.
-            pass
-
-        # host/port são parâmetros do construtor no MCP SDK >= 1.30.
-        mcp.run(transport="streamable-http")
+        # stateless_http=True evita sessões também no legado; as tools não
+        # chamam o cliente, então não há canal de retorno a preservar.
+        mcp.run(
+            transport="streamable-http",
+            host=os.getenv("HOST", "0.0.0.0"),
+            port=int(os.getenv("PORT", "8000")),
+            stateless_http=True,
+        )
     else:
         mcp.run(transport="stdio")
