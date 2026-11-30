@@ -1,0 +1,47 @@
+name: Bug / erro de cálculo
+description: Reporte um problema no empacotamento, no MCP ou em um resultado inesperado
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por reportar! **Não use CNPJ, CPF ou XML de contribuinte real.** Use dados fictícios.
+        Se o erro estiver na regra tributária oficial (não no Docker/MCP), abra a issue no repositório da Receita Federal.
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o problema e o resultado esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Como reproduzir
+      description: Comandos exatos, payload redigido e saída completa.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Sistema operacional / arquitetura
+      placeholder: "macOS 15 arm64, Ubuntu 24.04 amd64, Windows 11 amd64..."
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versões
+      description: "Cole a saída de `docker version`, `docker compose version` e da tool `status_rtc`."
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Verificações
+      options:
+        - label: Rodei `bash scripts/smoke-tests.sh` e `bash scripts/mcp-tests.sh`
+        - label: Não incluí dados reais de contribuinte

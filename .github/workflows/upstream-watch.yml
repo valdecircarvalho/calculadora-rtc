@@ -1,0 +1,72 @@
+name: Acompanhar upstream
+
+# Avisa quando os repos oficiais da Receita Federal avançam além dos SHAs fixados.
+# Não atualiza automaticamente: a decisão de bump é humana (ver CONTRIBUTING.md#upstream).
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # segundas-feiras, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Comparar SHAs fixados com o HEAD oficial
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Checar repositórios oficiais
+        id: check
+        run: |
+          set +e
+          bash scripts/check-upstream.sh | tee upstream-report.txt
+          code=${PIPESTATUS[0]}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 1 ]; then
+            echo "Falha de rede/configuração ao consultar upstream"
+            exit 1
+          fi
+
+      - name: Abrir issue quando houver atualização
+        if: steps.check.outputs.code == '10'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create upstream --color FBCA04 \
+            --description "Repos oficiais da Receita Federal atualizados" --force
+
+          existing="$(gh issue list --label upstream --state open \
+            --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            echo "Já existe issue #$existing aberta; não duplicando."
+            exit 0
+          fi
+
+          {
+            echo "Os repos oficiais avançaram desde os SHAs fixados neste projeto."
+            echo
+            echo '```text'
+            cat upstream-report.txt
+            echo '```'
+            echo
+            echo "Checklist (ver [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md#upstream)):"
+            echo
+            echo "- [ ] Editar \`scripts/upstream.env\` com os novos SHAs"
+            echo "- [ ] Rodar \`./scripts/fetch-upstream.sh\`"
+            echo "- [ ] Recriar \`rtc-db:local\` (novas migrações Flyway)"
+            echo "- [ ] Subir com \`--build\` e rodar \`scripts/smoke-tests.sh\` + \`scripts/mcp-tests.sh\`"
+            echo "- [ ] Conferir golden cases no changelog oficial antes de aceitar mudanças de regra"
+            echo "- [ ] Atualizar \`CHANGELOG.md\` e \`CREDITS.md\`"
+          } > issue-body.md
+
+          gh issue create \
+            --title "Upstream: novas versões das calculadoras disponíveis" \
+            --label upstream \
+            --body-file issue-body.md

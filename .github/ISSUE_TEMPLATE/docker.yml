@@ -1,0 +1,39 @@
+name: Docker / multiplataforma
+description: Problema de build, healthcheck, portas ou execução em Mac/Linux/Windows
+title: "[Docker]: "
+labels: ["docker"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Plataforma
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+        - Windows (Docker Desktop + WSL2)
+        - Windows (Docker Desktop + Hyper-V)
+        - Outra
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Comando executado
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Cole `docker compose -f compose/docker-compose.yml logs --no-color --tail=200`."
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true

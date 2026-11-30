@@ -7,9 +7,11 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 UPSTREAM="$ROOT/upstream"
 mkdir -p "$UPSTREAM"
 
-REGIME_SHA="${REGIME_SHA:-0d4b073da96db8d015e50736d1552bbc7623224e}"
-SIMPLES_SHA="${SIMPLES_SHA:-a926d5a76095ac0295a6612a9a54db7ffead2396}"
-DANFSE_SHA="${DANFSE_SHA:-8d79e6b2f7fad6375340afcb51c85ed370c64a14}"
+# shellcheck source=scripts/upstream.env
+source "$ROOT/scripts/upstream.env"
+: "${REGIME_SHA:?REGIME_SHA vazio em scripts/upstream.env}"
+: "${SIMPLES_SHA:?SIMPLES_SHA vazio em scripts/upstream.env}"
+: "${DANFSE_SHA:?DANFSE_SHA vazio em scripts/upstream.env}"
 
 fetch() {
   local name="$1" url="$2" sha="$3" dir="$UPSTREAM/$1"

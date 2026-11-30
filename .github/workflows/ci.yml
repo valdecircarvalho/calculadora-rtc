@@ -19,6 +19,10 @@ jobs:
       # Não usar setup-buildx-action aqui: ele cria um builder docker-container
       # isolado, que não enxerga a imagem rtc-db:local usada via COPY --from.
 
+      - name: Avisar se houver upstream novo (não bloqueia)
+        continue-on-error: true
+        run: bash scripts/check-upstream.sh || true
+
       - name: Baixar repositórios oficiais (commits fixados)
         run: ./scripts/fetch-upstream.sh
 

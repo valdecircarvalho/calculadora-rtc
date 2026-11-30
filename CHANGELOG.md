@@ -1,0 +1,72 @@
+# Changelog
+
+Todas as mudanças notáveis neste projeto são documentadas aqui.
+O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota [SemVer](https://semver.org/lang/pt-BR/).
+
+As versões marcam **mudanças no empacotamento e no adaptador MCP**, não nas calculadoras oficiais. Quando o código upstream avança, a versão do pacote é incrementada e o novo commit fixado é registrado na seção `Upstream`.
+
+> [!NOTE]
+> O projeto não é oficial e não modifica os repos da Receita Federal. As versões das calculadoras em si são expostas em tempo de execução pelos headers `X-CALC-APP-VERSION` e `X-CALC-DB-VERSION` (`status_rtc`).
+
+## [Unreleased]
+
+Nada ainda.
+
+## [0.2.0] - 2026-11-30
+
+### Corrigido
+
+- CI: removido `docker/setup-buildx-action@v3`, que criava um builder `docker-container` isolado e não enxergava a imagem local `rtc-db:local` usada por `COPY --from` (erro `pull access denied`).
+
+### Adicionado
+
+- `scripts/upstream.env` como fonte única dos SHAs fixados, usada por `fetch-upstream.sh` e pelo novo `check-upstream.sh`.
+- Workflow semanal `upstream-watch.yml`: compara os SHAs com o HEAD oficial e abre uma issue (label `upstream`) quando há novidade, sem atualizar automaticamente.
+- Aviso não bloqueante de upstream novo na CI.
+- Issue templates (bug, docker, upstream), `CODEOWNERS` e Dependabot para GitHub Actions.
+- `CONTRIBUTING.md` com setup em Mac/Linux/Windows, convenções, fluxo de PR e checklist de bump do upstream.
+
+### Documentado
+
+- `README.md` reformulado: motivação "tudo é Docker", arquitetura, pré-requisitos reais, quick start para macOS/Linux/Windows, tabela de portas, tools do MCP, estado de validação e links.
+
+- `mcp/README.md` ampliado: transportes stdio e streamable-http, exemplos de configuração para Claude Desktop em macOS, Linux e Windows, e tabela completa das 7 tools.
+- `docs/03-abordagem-mcp.md`: contrato de retorno de `gerar_danfse` corrigido para `caminho`/`bytes` e orientação de bind mount no Windows.
+- `CHANGELOG.md` criado com a versão `0.1.0` e os commits fixados de origem.
+
+## [0.1.0] - 2026-11-29
+
+### Adicionado
+
+- Quatro Dockerfiles em `docker/`: banco SQLite (Flyway), regime geral (Java 21), Simples Nacional (Java 21), DANFSe (Go 1.27) e servidor MCP (Python 3.14/FastMCP).
+- `compose/docker-compose.yml` com os serviços `rtc-db`, `rtc-regime` (`:18080`, health `:19101`), `rtc-simples` (`:18082`, health `:19103`), `rtc-danfse` (`:18090`) e `rtc-mcp` (`:18000`), todos com healthcheck e restart policy.
+- Banco SQLite único gerado uma vez em `rtc-db:local` (74 migrações Flyway, até `V0074`) e copiado somente leitura para as duas APIs Java, eliminando divergência de base.
+- Servidor MCP com 7 tools: `calcular_rtc_regime_geral_com_observabilidade`, `calcular_rtc_regime_geral`, `calcular_simples_nacional`, `listar_atividades_simples_nacional`, `gerar_danfse`, `consultar_erro_rtc` e `status_rtc`, além de 4 resources de exemplo.
+- Transportes MCP **stdio** e **streamable-http** no mesmo container, com `/health` no modo HTTP.
+- PDFs do DANFSe salvos em `output/` com nome sanitizado, checksum SHA-256 e base64 opcional (`incluir_base64=true`) para evitar payloads desnecessários nos agentes.
+- Valores monetários preservados como string (`"222.00"`) e metadados `X-CALC-APP-VERSION` / `X-CALC-DB-VERSION` repassados ao agente.
+- Scripts `fetch-upstream.sh` (download em commits fixados), `smoke-tests.sh` (golden cases HTTP) e `mcp-tests.sh` (stdio + HTTP).
+- CI GitHub Actions: build das imagens, subida dos serviços, smoke tests HTTP e MCP e logs em caso de falha.
+- `LICENSE` MIT própria do adaptador e `CREDITS.md` com a atribuição MIT © 2026 Receita Federal do Brasil.
+- Issue templates para bug, dockering e atualização de upstream; `CODEOWNERS`.
+- Documentação de análise, arquitetura, abordagem MCP, roadmap/decisões e publicação/contribuição em `docs/`.
+
+### Upstream (commits fixados)
+
+| Repositório | Commit |
+|---|---|
+| `ReceitaFederalDoBrasil/calculadora-rtc-regime-regular` | `0d4b073da96db8d015e50736d1552bbc7623224e` |
+| `ReceitaFederalDoBrasil/calculadora-rtc-simples-nacional` | `a926d5a76095ac0295a6612a9a54db7ffead2396` |
+| `ReceitaFederalDoBrasil/calculadora-rtc-danfse` | `8d79e6b2f7fad6375340afcb51c85ed370c64a14` |
+
+### Notas de validação
+
+- 74 migrações aplicadas; `rtc-db:local` com ~5,5 MB.
+- Golden regime geral: `vBC=200.00`, `vCBS=1.80`.
+- Golden Simples Nacional: `vCBSSN=222.00`, `vIBSSN=3.00`, `totalItem=225.00`.
+- DANFSe: PDF de 78.143 bytes gerado e validado.
+- MCP: lista de tools e chamadas validadas por `scripts/mcp-tests.sh` nos dois transportes.
+
+[Unreleased]: https://github.com/valdecircarvalho/calculadora-rtc/compare/v0.1.0...HEAD
+[0.2.0]: https://github.com/valdecircarvalho/calculadora-rtc/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/valdecircarvalho/calculadora-rtc/releases/tag/v0.1.0
