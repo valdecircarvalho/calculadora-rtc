@@ -100,13 +100,15 @@ Retorno padrão:
 
 ```json
 {
-  "arquivo": "/output/danfse.pdf",
-  "size_bytes": 78149,
+  "caminho": "/output/danfse.pdf",
+  "bytes": 78149,
   "sha256": "...",
   "content_type": "application/pdf",
   "observacao": "PDF salvo no volume compartilhado; use incluir_base64=true para receber o binário."
 }
 ```
+
+Com `incluir_base64=true`, o retorno também traz `base64`. No Windows, o mesmo PDF está em `.\output\danfse.pdf` (o `caminho` retornado é o caminho dentro do container).
 
 ## 3.4 Regras de tradução que o adaptador deve respeitar
 
@@ -151,7 +153,7 @@ Exemplo para Claude Desktop (macOS), com a rede do Compose:
 }
 ```
 
-O nome da rede assume o projeto `calculadora-rtc` (definido em `name:` no Compose).
+O nome da rede assume o projeto `calculadora-rtc` (definido em `name:` no Compose). No Windows, use `C:/caminho/calculadora-rtc/output:/output` no lugar de `$PWD/output` (caminho absoluto, barras normais) — ver [`mcp/README.md`](../mcp/README.md) para os três exemplos completos de configuração.
 
 ## 3.6 Recursos e prompts além das tools
 
