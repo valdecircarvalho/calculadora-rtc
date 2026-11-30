@@ -1,4 +1,6 @@
-# calculadora-rtc — estudo de Dockerização + MCP
+# calculadora-rtc — Docker + MCP para as calculadoras RTC
+
+[![CI](https://github.com/valdecircarvalho/calculadora-rtc/actions/workflows/ci.yml/badge.svg)](https://github.com/valdecircarvalho/calculadora-rtc/actions/workflows/ci.yml)
 
 Estudo e proposta para consumir as três calculadoras da Receita Federal **sem instalar Java/Go no Mac** e **sem exigir que agentes de IA entendam as APIs diretamente**.
 
@@ -40,7 +42,7 @@ Tudo abaixo foi **executado com sucesso** neste ambiente (Docker 29.10, Linux am
 - Golden tests via HTTP: regime geral (`vBC=200.00`, `vCBS=1.80`), Simples Nacional (`vCBSSN=222.00`, `vIBSSN=3.00`, `totalItem=225.00`) e DANFSe (PDF de 78.143 bytes, 1 página).
 - MCP: 7 tools listadas; chamada real ao regime geral devolveu os valores golden e os headers `X-CALC-APP-VERSION: 1.7.3` / `X-CALC-DB-VERSION: V0074`; `gerar_danfse` gravou o PDF em `output/danfse.pdf` com SHA-256; **stdio e streamable-http** funcionaram.
 
-Repita com `./scripts/smoke-tests.sh` (com o Compose rodando).
+Repita localmente com `./scripts/smoke-tests.sh` e `./scripts/mcp-tests.sh` (com o Compose rodando). O mesmo conjunto roda automaticamente no GitHub Actions em cada push/PR — veja `.github/workflows/ci.yml`.
 
 > Não foi possível testar em Apple Silicon aqui (host é amd64), mas os manifests arm64 das imagens base foram confirmados e o Dockerfile do DANFSe usa `TARGETARCH`.
 
