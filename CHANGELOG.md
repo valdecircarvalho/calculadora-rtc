@@ -10,6 +10,10 @@ As versões marcam **mudanças no empacotamento e no adaptador MCP**, não nas c
 
 ## [Unreleased]
 
+### Adicionado
+
+- Página institucional do projeto publicada no GitHub Pages a partir de `docs/index.html` (fonte: branch `main`, pasta `/docs`), com `.nojekyll` para servir o HTML exatamente como escrito. Endereço: [valdecir.com/calculadora-rtc](https://valdecir.com/calculadora-rtc/) (alias `valdecircarvalho.github.io/calculadora-rtc`). A página explica o projeto, a motivação "tudo é Docker", a arquitetura, os transportes e tools do MCP, o quick start, a validação e as licenças — e aponta para este repositório.
+
 ### Alterado
 
 - Servidor MCP migrado do SDK v1 (`FastMCP`, `mcp>=1.20,<2`) para o SDK v2 (`mcp==2.3.0`, `MCPServer`), acompanhando a revisão oficial [`2026-07-28`](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro).

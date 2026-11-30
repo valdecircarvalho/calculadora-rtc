@@ -3,8 +3,11 @@
 [![CI](https://github.com/valdecircarvalho/calculadora-rtc/actions/workflows/ci.yml/badge.svg)](https://github.com/valdecircarvalho/calculadora-rtc/actions/workflows/ci.yml)
 [![Acompanhar upstream](https://github.com/valdecircarvalho/calculadora-rtc/actions/workflows/upstream-watch.yml/badge.svg)](https://github.com/valdecircarvalho/calculadora-rtc/actions/workflows/upstream-watch.yml)
 [![License: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
+[![Página do projeto](https://img.shields.io/badge/site-GitHub%20Pages-34d399.svg)](https://valdecir.com/calculadora-rtc/)
 
 **As três calculadoras oficiais da Reforma Tributária rodando em Docker em qualquer sistema — com um servidor MCP pronto para agentes de IA.**
+
+🌐 **Página do projeto:** [valdecir.com/calculadora-rtc](https://valdecir.com/calculadora-rtc/) (alias: [valdecircarvalho.github.io/calculadora-rtc](https://valdecircarvalho.github.io/calculadora-rtc/)).
 
 > [!WARNING]
 > Projeto **independente e não oficial**. Não é afiliado à Receita Federal do Brasil. As calculadoras oficiais continuam em [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular), [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional) e [calculadora-rtc-gerador-danfse](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse); a atribuição completa está em [`CREDITS.md`](CREDITS.md). Aqui só empacotamos e expomos as APIs. Consulte sempre os repos oficiais para uso em produção.
