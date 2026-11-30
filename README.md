@@ -7,7 +7,7 @@
 **As três calculadoras oficiais da Reforma Tributária rodando em Docker em qualquer sistema — com um servidor MCP pronto para agentes de IA.**
 
 > [!WARNING]
-> Projeto **independente e não oficial**. Não é afiliado à Receita Federal do Brasil. As calculadoras oficiais continuam em [`ReceitaFederal/calculadora-rtc-*`](CREDITS.md); aqui só empacotamos e expomos as APIs. Consulte sempre os repos oficiais para uso em produção.
+> Projeto **independente e não oficial**. Não é afiliado à Receita Federal do Brasil. As calculadoras oficiais continuam em [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular), [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional) e [calculadora-rtc-gerador-danfse](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse); a atribuição completa está em [`CREDITS.md`](CREDITS.md). Aqui só empacotamos e expomos as APIs. Consulte sempre os repos oficiais para uso em produção.
 
 ## Por que este projeto existe
 
@@ -17,9 +17,9 @@ As calculadoras oficiais são excelentes, mas exigem do usuário final um ambien
 
 | Repositório oficial | Toolchain exigida | Banco |
 |---|---|---|
-| `calculadora-rtc-regime-regular` | JDK 25 + Maven (Spring Boot) | SQLite gerado por Flyway, **não versionado** |
-| `calculadora-rtc-simples-nacional` | JDK 25 + Maven (Spring Boot) | O SQL vem do repo do regime geral — não está aqui |
-| `calculadora-rtc-gerador-danfse` | Go 1.27 + lib WASM | Nenhum |
+| [`calculadora-rtc-regime-regular`](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) | JDK 25 + Maven (Spring Boot) | SQLite gerado por Flyway, **não versionado** |
+| [`calculadora-rtc-simples-nacional`](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional) | JDK 25 + Maven (Spring Boot) | O SQL vem do repo do regime geral — não está aqui |
+| [`calculadora-rtc-gerador-danfse`](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse) | Go 1.27 + lib WASM | Nenhum |
 
 Em um Mac (Intel ou Apple Silicon), instalar JDK 25, Maven e Go só para calcular um CBS/IBS é improdutivo. Em Windows, então, a coisa piora. E, para um agente de IA, as três APIs têm contratos diferentes — o agente precisa saber endpoint, autenticação, limites e como interpretar avisos de dados simulados.
 
@@ -172,9 +172,9 @@ Os SHAs fixados vivem em [`scripts/upstream.env`](scripts/upstream.env) e são u
 
 | Repositório | Commit fixado |
 |---|---|
-| `calculadora-rtc-regime-regular` | `0d4b073da96db8d015e50736d1552bbc7623224e` |
-| `calculadora-rtc-simples-nacional` | `a926d5a76095ac0295a6612a9a54db7ffead2396` |
-| `calculadora-rtc-gerador-danfse` | `8d79e6b2f7fad6375340afcb51c85ed370c64a14` |
+| [`calculadora-rtc-regime-regular`](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) | `0d4b073da96db8d015e50736d1552bbc7623224e` |
+| [`calculadora-rtc-simples-nacional`](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional) | `a926d5a76095ac0295a6612a9a54db7ffead2396` |
+| [`calculadora-rtc-gerador-danfse`](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse) | `8d79e6b2f7fad6375340afcb51c85ed370c64a14` |
 
 O workflow [Acompanhar upstream](.github/workflows/upstream-watch.yml) roda toda segunda-feira (e pode ser disparado manualmente) comparando esses SHAs com o HEAD oficial. Se houver novidade, ele abre **uma** issue com label `upstream`, o diff de commits e o checklist de atualização. Rode `bash scripts/check-upstream.sh` para checar agora.
 

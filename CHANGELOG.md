@@ -24,6 +24,7 @@ As versões marcam **mudanças no empacotamento e no adaptador MCP**, não nas c
 - `README.md`, `mcp/README.md`, `docs/03-abordagem-mcp.md` e `docs/04-roadmap-e-decisoes.md` atualizados para SDK v2/spec `2026-07-28`; exemplos de cliente Python trocados de `ClientSession`/`streamablehttp_client` para `Client`; catálogo de tools corrigido para os argumentos reais.
 - `mcp/README.md` ganhou tabela de protocolo/versões; `docs/03-abordagem-mcp.md` registra o contrato real de `gerar_danfse` (`arquivo`/`size_bytes`/`pdf_base64`) e a validação com cliente legado.
 - `docs/05-publicacao-e-contribuicao.md` registra as issues abertas nos três repos oficiais — regime [#30](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/issues/30), simples [#14](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/issues/14) e DANFSe [#17](https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse/issues/17) — com recados específicos por projeto, sem PRs externos.
+- `README.md`: links diretos para os três repositórios oficiais no aviso de não-afiliação, na tabela de toolchains e na tabela de SHAs fixados.
 
 ### Manutenção
 
