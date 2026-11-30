@@ -49,9 +49,9 @@ Repita com `./scripts/smoke-tests.sh` (com o Compose rodando).
 Os três repos oficiais **não aceitam Pull Requests externos** (os `CONTRIBUTING.md`
 são explícitos: PRs serão fechados sem mesclagem). O caminho recomendado é:
 
-1. Publicar este projeto no seu GitHub como repositório **independente**
-   (sugestão: `calculadora-rtc-stack` ou `calculadora-rtc-docker-mcp`), com
-   `LICENSE`, [`CREDITS.md`](CREDITS.md) e aviso de não afiliação.
+1. Este projeto está publicado como repositório **independente** em
+   [github.com/valdecircarvalho/calculadora-rtc](https://github.com/valdecircarvalho/calculadora-rtc),
+   com `LICENSE`, [`CREDITS.md`](CREDITS.md) e aviso de não afiliação.
 2. Não versionar `upstream/` nem `output/` — já estão no `.gitignore`.
 3. Comentar nas **Issues/Discussions** oficiais com o link para o seu repo:
    - `simples-nacional` [issue #13 — "Aplicação Dockerizada"](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/issues/13) (já existe; não abra duplicata) e [issue #5](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/issues/5) (README aponta para `flyway/` inexistente).

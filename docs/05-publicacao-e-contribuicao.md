@@ -18,20 +18,25 @@ sejam mantidos** — já preparados em [`CREDITS.md`](../CREDITS.md) e [`LICENSE
 
 ## 5.2 Como publicar
 
-Sugestão de nome: `calculadora-rtc-stack`, `calculadora-rtc-docker-mcp` ou
-`rtc-local`. Use um nome que deixe claro que **não é o repo oficial**.
+Este projeto foi publicado em
+[github.com/valdecircarvalho/calculadora-rtc](https://github.com/valdecircarvalho/calculadora-rtc)
+— nome que deixa claro que **não é o repo oficial**.
+
+Comandos utilizados para a publicação (para referência):
 
 ```bash
-cd /home/valdecir/projects/calculadora-rtc
+cd calculadora-rtc
 
-git init
+git init -b main
 git add .
 git status --short          # confirme que upstream/ e output/ NÃO aparecem
 git commit -m "Docker e MCP para as calculadoras RTC da Receita Federal"
-git branch -M main
-git remote add origin https://github.com/<seu-usuario>/calculadora-rtc-stack.git
-git push -u origin main
+gh repo create valdecircarvalho/calculadora-rtc --public --source=. --remote=origin --push \
+  --description "Docker e MCP para as calculadoras de tributos da Receita Federal..."
 ```
+
+O `upstream/` e o `output/` ficaram de fora (`.gitignore`); apenas os 21 arquivos
+da camada de integração foram versionados.
 
 Checklist antes do `git add`:
 
@@ -96,7 +101,7 @@ versão do banco, que são outro assunto). Sugestão de Issue:
 > Sugiro publicar um Dockerfile oficial (ou documentar o procedimento no README)
 > para evitar que cada integrador reinvente esse passo.
 >
-> Implementação de referência (não oficial): `<link>`. Build multi-stage com
+> Implementação de referência (não oficial): `https://github.com/valdecircarvalho/calculadora-rtc`. Build multi-stage com
 > `eclipse-temurin:25-jdk` → `25-jre`, DB gerado em estágio separado, healthcheck
 > em `9101/health`. Validado em `0d4b073`: 74 migrações até `V0074`,
 > golden `vBC=200.00` / `vCBS=1.80`.
@@ -123,7 +128,7 @@ Aqui há uma sugestão pequena e objetiva, com patch: o Dockerfile oficial fixa
 > ```
 >
 > Também útil: `USER` não-root e `HEALTHCHECK` em `/health/live`. Versão
-> analisada: `8d79e6b`. Exemplo completo em `<link>`.
+> analisada: `8d79e6b`. Exemplo completo em `https://github.com/valdecircarvalho/calculadora-rtc`.
 
 ## 5.4 Se, no futuro, os PRs forem aceitos
 
