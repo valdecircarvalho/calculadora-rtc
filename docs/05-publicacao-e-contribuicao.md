@@ -72,7 +72,7 @@ Modelo de comentário para a #13:
 
 > Boa noite! Também tive essa necessidade (rodar no macOS sem JDK 25) e
 > implementei uma camada de integração independente que dockeriza as três
-> calculadoras e expõe uma tool MCP: `<link do seu repo>`.
+> calculadoras e expõe uma tool MCP: `https://github.com/valdecircarvalho/calculadora-rtc`.
 >
 > A solução para o `simples-nacional` gera o SQLite uma vez a partir do
 > `flyway/` do `calculadora-rtc-regime-regular` (imagem `rtc-db:local`) e copia
