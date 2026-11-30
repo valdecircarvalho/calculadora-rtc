@@ -4,6 +4,12 @@
 > (b) a existência (ou não) de front-end nos repos oficiais e o custo de criar um, e (c) quais dados
 > trafegam pelas ferramentas. Todos os caminhos citados são relativos à raiz deste repositório.
 
+> [!NOTE]
+> **Decisão registrada em 2026-11-30:** não avançar com a publicação em produção nem com a criação de
+> um front-end. O projeto permanece como está — uso local via Docker + página institucional no GitHub
+> Pages. Este documento registra a análise para consulta futura; as recomendações abaixo **não** são
+> um plano de trabalho em andamento.
+
 ## 6.1 Resumo executivo
 
 | Pergunta | Resposta curta |
@@ -306,4 +312,4 @@ https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/api/calculadora/d
 2. **Publicar é viável, mas comece privado.** Demo com Cloudflare Access + HTTPS + rate limit, aviso visível, sem persistir dados de contribuinte.
 3. **O maior risco de dados é o `gerar_danfse`** (XML com CNPJ/CPF); as tools de cálculo recebem dados sintéticos por natureza.
 4. **Antes de qualquer exposição**, aplicar os itens de 6.6 — especialmente trocar os binds `0.0.0.0`/portas públicas e o `chmod 0777`.
-5. Se aprovado, implementar nesta ordem: (a) `deploy/docker-compose.prod.yml` + Caddy + GHCR; (b) BFF + 4 telas do MVP; (c) política de PDF sem persistência; (d) testes e2e e deploy automatizado.
+5. **Decisão tomada: não implementar.** Não há plano de trabalho para `deploy/`, proxy, GHCR, BFF ou front-end. As seções 6.3–6.6 permanecem como referência caso a decisão seja revisitada; o estado atual do projeto (Docker local + Pages) é o definitivo por ora.
